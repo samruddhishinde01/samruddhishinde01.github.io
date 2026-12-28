@@ -104,32 +104,3 @@ $("#copyBtn").addEventListener("click", async e => {
 });
 
 $("#year").textContent = new Date().getFullYear();
-/* ===== New look ===== */
-/* Moving tool strip under the hero (list is doubled for a seamless loop) */
-const tools = ["SQL", "Python", "Excel", "Power BI", "Tableau", "Pandas", "NumPy", "DAX"];
-const strip = document.createElement("div");
-strip.className = "marquee";
-const items = hidden => tools.map(t => `<span${hidden ? ' aria-hidden="true"' : ""}>${t}</span>`).join("");
-strip.innerHTML = `<div>${items(false)}${items(true)}</div>`;
-$("#home").after(strip);
-
-/* Cards appear one after another */
-[".skills .skill", ".projects .project"].forEach((selector, i) =>
-  $$(selector).forEach((card, n) => card.style.setProperty("--d", `${(n % (i ? 2 : 3)) * 0.12}s`)));
-
-/* Heading underline draws in */
-if ("IntersectionObserver" in window) {
-  const lines = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }));
-  $$(".section h2").forEach(h => lines.observe(h));
-} else {
-  $$(".section h2").forEach(h => h.classList.add("in"));
-}
-
-/* Scroll progress bar */
-const bar = document.body.appendChild(Object.assign(document.createElement("div"), { className: "progress" }));
-function progress() {
-  const max = root.scrollHeight - innerHeight;
-  bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-}
-window.addEventListener("scroll", progress, { passive: true });
-progress();
