@@ -1,2 +1,2 @@
-# samruddhishinde01.github.io
+# samruddhishinde01/Portfolio
 Personal portfolio of Samruddhi Shinde | Aspiring Data Analyst
