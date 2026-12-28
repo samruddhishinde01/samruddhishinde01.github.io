@@ -104,62 +104,32 @@ $("#copyBtn").addEventListener("click", async e => {
 });
 
 $("#year").textContent = new Date().getFullYear();
-/* ===== Visual upgrade ===== */
-const add = (tag, className, parent) => parent.appendChild(Object.assign(document.createElement(tag), { className }));
+/* ===== New look ===== */
+/* Moving tool strip under the hero (list is doubled for a seamless loop) */
+const tools = ["SQL", "Python", "Excel", "Power BI", "Tableau", "Pandas", "NumPy", "DAX"];
+const strip = document.createElement("div");
+strip.className = "marquee";
+const items = hidden => tools.map(t => `<span${hidden ? ' aria-hidden="true"' : ""}>${t}</span>`).join("");
+strip.innerHTML = `<div>${items(false)}${items(true)}</div>`;
+$("#home").after(strip);
 
-/* Scroll progress bar and back-to-top */
-const bar = add("div", "progress", document.body);
-const toTop = add("button", "to-top", document.body);
-toTop.type = "button";
-toTop.textContent = "↑";
-toTop.setAttribute("aria-label", "Back to top");
-toTop.addEventListener("click", () => window.scrollTo({ top: 0 }));
-function onScroll() {
+/* Cards appear one after another */
+[".skills .skill", ".projects .project"].forEach((selector, i) =>
+  $$(selector).forEach((card, n) => card.style.setProperty("--d", `${(n % (i ? 2 : 3)) * 0.12}s`)));
+
+/* Heading underline draws in */
+if ("IntersectionObserver" in window) {
+  const lines = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }));
+  $$(".section h2").forEach(h => lines.observe(h));
+} else {
+  $$(".section h2").forEach(h => h.classList.add("in"));
+}
+
+/* Scroll progress bar */
+const bar = document.body.appendChild(Object.assign(document.createElement("div"), { className: "progress" }));
+function progress() {
   const max = root.scrollHeight - innerHeight;
   bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-  toTop.hidden = scrollY < 600;
 }
-window.addEventListener("scroll", onScroll, { passive: true });
-onScroll();
-
-/* Typing effect for the role line */
-if (!calm) {
-  const role = $(".role");
-  const words = ["SQL", "Python", "Excel", "Power BI", "Tableau"];
-  role.setAttribute("aria-label", role.textContent);
-  role.textContent = "Aspiring Data Analyst · ";
-  const out = add("span", "typed", role);
-  out.setAttribute("aria-hidden", "true");
-  let w = 0, n = 0, step = 1;
-  (function type() {
-    n += step;
-    out.textContent = words[w].slice(0, n);
-    let wait = step > 0 ? 110 : 60;
-    if (n === words[w].length) { step = -1; wait = 1400; }
-    else if (n === 0) { step = 1; w = (w + 1) % words.length; wait = 250; }
-    setTimeout(type, wait);
-  })();
-}
-
-/* Show 7 projects first, the rest on request */
-const LIMIT = 7;
-let expanded = false;
-const wrap = add("div", "more-wrap", $("#projects .container"));
-const moreBtn = add("button", "btn", wrap);
-moreBtn.type = "button";
-function limitProjects() {
-  const shown = $$(".project").filter(card => !card.hidden);
-  $$(".project").forEach(card => card.classList.remove("extra"));
-  if (!expanded) shown.slice(LIMIT).forEach(card => card.classList.add("extra"));
-  wrap.hidden = shown.length <= LIMIT;
-  moreBtn.textContent = expanded ? "Show fewer" : `Show all ${shown.length} projects`;
-  moreBtn.setAttribute("aria-expanded", String(expanded));
-  onScroll();
-}
-moreBtn.addEventListener("click", () => {
-  expanded = !expanded;
-  limitProjects();
-  if (!expanded) $("#projects").scrollIntoView();
-});
-$$("[data-filter]").forEach(b => b.addEventListener("click", limitProjects));
-limitProjects();
+window.addEventListener("scroll", progress, { passive: true });
+progress();
